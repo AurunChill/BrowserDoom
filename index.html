@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>DOOM</title>
+<style>
+  html,body{margin:0;height:100%;background:#000;color:#888;font-family:monospace;overflow:hidden}
+  #wrap{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;gap:10px}
+  #jsdos{display:block;width:min(100vw,1024px);height:min(85vh,640px);image-rendering:pixelated}
+  #fs{cursor:pointer;background:#7a1010;color:#fff;border:0;border-radius:6px;
+      padding:8px 18px;font-family:monospace;font-size:14px;letter-spacing:1px}
+  #fs:hover{background:#a01515}
+  #hint{position:fixed;bottom:6px;left:0;right:0;text-align:center;font-size:12px;color:#555}
+  /* fullscreen: canvas fills screen, keep aspect ratio, hide chrome */
+  #wrap:fullscreen{width:100vw;height:100vh;background:#000;gap:0}
+  #wrap:fullscreen #jsdos{width:auto;height:100vh;max-width:100vw}
+  #wrap:fullscreen #fs{display:none}
+</style>
+</head>
+<body>
+<div id="wrap">
+  <canvas id="jsdos"></canvas>
+  <button id="fs">⛶ На весь экран</button>
+</div>
+<div id="hint">Кликни по экрану для фокуса и звука • Ctrl — огонь • стрелки — движение • Space — двери • 1-7 — оружие • Esc выход из полноэкранного</div>
+<script src="https://js-dos.com/6.22/current/js-dos.js"></script>
+<script>
+  Dos(document.getElementById('jsdos'), {
+    wdosboxUrl: "https://js-dos.com/6.22/current/wdosbox.js",
+    cycles: "max", autolock: false
+  }).ready(function (fs, main) {
+    fs.extract("doom.zip").then(function () { main(["-c","cd DOOM","-c","DOOM.EXE"]); });
+  });
+
+  var wrap = document.getElementById('wrap');
+  var canvas = document.getElementById('jsdos');
+  document.getElementById('fs').addEventListener('click', function () {
+    var req = wrap.requestFullscreen || wrap.webkitRequestFullscreen || wrap.msRequestFullscreen;
+    if (req) { try { req.call(wrap); } catch (e) {} }
+    setTimeout(function(){ try { canvas.focus(); } catch (e) {} }, 100);
+  });
+</script>
+</body>
+</html>
